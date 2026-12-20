@@ -1,15 +1,30 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Joke construction: flip the accusation — forgetting becomes obedience.
-// She once said stop counting birthdays, so the forgetter claims to be
-// the only person who actually listened to her.
-const line =
-  "I didn't forget your birthday, I was respecting the fact that at our age you said you wanted to stop counting — so technically I was the only one who listened.";
-if (line.length > 200) throw new Error(`line too long: ${line.length}`);
+// Revised take: forgetting becomes heroic obedience — she said stop
+// counting, so he stopped counting for both of them — then the excuse
+// sheepishly collapses into an actual happy birthday at the end.
+const MAX_CHARS = 200;
 
-const outputDir =
-  process.env.OUTPUT_DIR || process.env.MAKEFUN_OUTPUT_DIR || "/output";
-mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), line + "\n");
-console.log(line);
+const setup = "I didn't forget your birthday —";
+const excuse =
+  "you said at our age we should stop counting, so I heroically stopped counting for both of us;";
+const landing = "you're welcome, and also, happy birthday.";
+
+function compose(...segments: string[]): string {
+  const text = segments.join(" ").replace(/\s+/g, " ").trim();
+  if (text.length > MAX_CHARS) {
+    throw new Error(`line too long: ${text.length} > ${MAX_CHARS}`);
+  }
+  return text;
+}
+
+function emit(text: string): void {
+  const outputDir =
+    process.env.OUTPUT_DIR || process.env.MAKEFUN_OUTPUT_DIR || "/output";
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(join(outputDir, "entry.txt"), text + "\n");
+  console.log(text);
+}
+
+emit(compose(setup, excuse, landing));
